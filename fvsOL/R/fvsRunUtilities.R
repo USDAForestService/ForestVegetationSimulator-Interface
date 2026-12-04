@@ -93,7 +93,8 @@ getBkgRunList = function ()
   for (i in 1:length(pidfiles))
   {
     runuuid=strsplit(pidfiles[[i]],split=".",fixed=TRUE)[[1]][1]
-    cat ("runuuid=",runuuid,"\n")
+    logUUID <- gsub("[A-Za-z0-9](?=.{6})", "*", runuuid, perl = TRUE)
+    cat ("runuuid=",logUUID,"\n")
     rundirs = dir (pattern=paste0(runuuid,".set"))
     sumRuns = 0
     for (rdir in rundirs)
@@ -1147,6 +1148,7 @@ addNewRun2DB <- function(runuuid,dbcon,removeOldOutput=TRUE,verbose=TRUE)
 {
   # dbcon is the connection to the existing output database
   # runuuid is the uuid of the run that will be merged to the output database
+  logUUID <- gsub("[A-Za-z0-9](?=.{6})", "*", runuuid, perl = TRUE)
   if (verbose) cat ("addNewRun2DB, runuuid=",runuuid,"\n") 
   fn = paste0(runuuid,".db")
   # breaking these two clauses allows for Windows to see that the new db has a size greater than 0
@@ -1544,6 +1546,7 @@ cat ("getProjectList, includeLocked=",includeLocked,"\n")
     {
       curEmail=scan(file="projectId.txt",what="character",sep="\n",quiet=TRUE)
       curEmail=toupper(trim(sub("email=","",curEmail[1])))
+      curEmail=mask_email(curEmail)
 cat ("curEmail=",curEmail,"\n")
       if (is.null(curEmail)) return(NULL)
       kdata = lapply (dir(".."), function (x,inc) {         
@@ -1930,4 +1933,28 @@ initializeUserGroups <- function(glbs){
       cat(paste(i,"\n"))
     }
   }
+}
+
+  mask_email <- function(email) {
+  # Split username and domain
+  if(identical(email,character(0))) return(email)
+  parts <- strsplit(email, "@")[[1]]
+  username <- parts[1]
+  domain <- parts[2]
+  
+  len <- nchar(username)
+  
+  if (len <= 2) {
+    # Too short to keep first and last characters, so mask all of it.
+    masked_username <- strrep("*", max(len, 1))
+  } else {
+    # Keep 1st and last character, replace the middle with asterisks
+    first_char <- substr(username, 1, 1)
+    last_char <- substr(username, len, len)
+    asterisks <- paste(rep("*", len - 2), collapse = "")
+    
+    masked_username <- paste0(first_char, asterisks, last_char)
+  }
+  
+  return(paste0(masked_username, "@", domain))
 }
