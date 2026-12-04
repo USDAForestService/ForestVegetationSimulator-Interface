@@ -310,6 +310,7 @@ cat ("hostedByLogo=",hostedByLogo," serverDateOut=",serverDateOut,"\n")
     tit=prjid[grep("^title",prjid)]
     tit=trim(unlist(strsplit(tit,split="=",fixed=TRUE))[2])
     email=prjid[grep("^email",prjid)]
+    email=mask_email(email)
     email=trim(unlist(strsplit(email,split="=",fixed=TRUE))[2])
     tstring = paste0("Project title: <b>",tit,"</b>",
            if (length(email)) paste0("<br>Email: <b>",email,"</b>") else "",
@@ -2797,7 +2798,8 @@ cat("setting uiRunPlot to NULL\n")
         justGrps=isolate(input$simContType)=="Just groups")
       initializeUserGroups(globals)
       output$uiCustomRunOps = renderUI(NULL)    
-cat ("reloaded globals$fvsRun$title=",globals$fvsRun$title," uuid=",globals$fvsRun$uuid,"\n")      
+      logUUID<- gsub("[A-Za-z0-9](?=.{6})", "*", globals$fvsRun$uuid, perl = TRUE)
+cat ("reloaded globals$fvsRun$title=",globals$fvsRun$title," uuid=",logUUID,"\n")      
 cat ("reloaded globals$fvsRun$runScript=",globals$fvsRun$runScript,"\n")
       if (length(globals$fvsRun$uiCustomRunOps)) lapply(names(globals$fvsRun$uiCustomRunOps), function (x,y)
 cat ("globals$fvsRun$uiCustomRunOps$",x,"=",y[[x]],"\n",sep=""),globals$fvsRun$uiCustomRunOps) else
@@ -5841,7 +5843,8 @@ cat ("pfile=",pfile," nrow=",nrow(tab)," sid=",sid,"\n")
     if (input$deleteRunDlgBtn > 0)
     {
       isolate({
-cat ("delete run",globals$fvsRun$title," uuid=",globals$fvsRun$uuid,
+        logUUID <- gsub("[A-Za-z0-9](?=.{6})", "*", globals$fvsRun$uuid, perl = TRUE)
+cat ("delete run",globals$fvsRun$title," uuid=",logUUID,
      " runSel=",input$runSel,"lenRuns=",length(globals$FVS_Runs),"\n")
         killIfRunning(globals$fvsRun$uuid)
         removeFVSRunFiles(globals$fvsRun$uuid,all=TRUE)
@@ -8882,7 +8885,8 @@ cat("PrjOpen to=",newPrj," dir.exists(newPrj)=",dir.exists(newPrj),
       runName <- gsub("[^a-zA-Z0-9 ]", "", input$title)
       if (nchar(input$title) == 0) runName <- nextRunName(names(globals$FVS_Runs))
       me=match(globals$fvsRun$uuid,globals$FVS_Runs)
-cat ("saveRun, length(me)=",length(me)," uuid=",globals$fvsRun$uuid," class(globals$fvsRun)=",class(globals$fvsRun),"\n")
+      logUUID <- gsub("[A-Za-z0-9](?=.{6})", "*", globals$fvsRun$uuid, perl = TRUE)
+cat ("saveRun, length(me)=",length(me)," uuid=",logUUID," class(globals$fvsRun)=",class(globals$fvsRun),"\n")
       if (length(me)==0 || is.na(me)) return() else runNames=names(globals$FVS_Runs)[-me]
       runName=mkNameUnique(runName,runNames)
       if (runName != input$title) updateTextInput(session=session, inputId="title",

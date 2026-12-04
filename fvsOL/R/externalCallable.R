@@ -77,7 +77,7 @@ extnMakeRun <- function (prjDir=getwd(),title=NULL,standIDs=NULL,
 
   fvsInit <- try(dbGetQuery(dbcon, qry))
 
-  if (inherits(fvsInit,"try-error")) stop(paste0("query failed, qry=",qry))                                                          
+  if (inherits(fvsInit,"try-error")) stop(paste0("query failed, qry=",qry))
   if (nrow(fvsInit) == 0) stop(paste0("query returned no data, qry=",qry))   
  
   FVS_GroupAddFilesAndKeywords = try(dbReadTable(dbcon,"FVS_GroupAddFilesAndKeywords"))
@@ -984,7 +984,9 @@ extnSimulateRun <- function(prjDir=getwd(),runUUID,fvsBin="FVSBin",ncpu=detectCo
   if (is.null(keyFileName)) 
   {
     keyFileName=paste0(runUUID,".key")
-    cat("keyFileName=",keyFileName," is being created.\n")
+    logOut <- gsub("[A-Za-z0-9](?=.{6})", "*", runUUID, perl = TRUE)
+    logOut <- paste0(logOut,".key")
+    cat("keyFileName=",logOut," is being created.\n")
     msg=extnMakeKeyfile(runUUID=runUUID,fvsBin=fvsBin,
                     keyFileName=keyFileName,verbose=verbose)
     if(msg=="wrong active database") return("wrong active database")
@@ -1108,11 +1110,15 @@ extnSimulateRun <- function(prjDir=getwd(),runUUID,fvsBin="FVSBin",ncpu=detectCo
     if(.Platform$OS.type == "windows") 
        paste0('"',file.path(bin,"Rscript.exe"),'"') else file.path(bin,"Rscript")
   }
-  
   cmd = paste0(rsloc," --no-restore --no-save --no-init-file ",rscript,
                        " > ",rscript,".Rout")
   if (.Platform$OS.type == "unix") cmd = paste0("nohup ",cmd)
-  if (verbose) cat("rsloc=",rsloc," rscript=",rscript," wait=",wait,"\ncmd=",cmd,"\n")
+  if (verbose) {
+    logScript <- strsplit(rscript,".",fixed = TRUE)[[1]]
+    logScript[1] <- gsub("[A-Za-z0-9](?=.{6})", "*", logScript[1], perl = TRUE)
+    logScript <- paste0(logScript[1],".",logScript[2])
+    cat("rsloc=",rsloc," rscript=",logScript," wait=",wait,"\ncmd=",cmd,"\n")
+  }
   if (.Platform$OS.type == "unix") system (cmd,wait=wait) else shell(cmd,wait=wait)
 }  
   
