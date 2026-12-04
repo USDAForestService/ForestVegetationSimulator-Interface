@@ -23,8 +23,8 @@ shinyServer(function(input, output, session) {
   len <- nchar(username)
   
   if (len <= 2) {
-    # Keep short usernames as-is or use simple masking
-    masked_username <- username 
+    # Too short to keep first and last characters, so mask all of it.
+    masked_username <- strrep("*", max(len, 1))
   } else {
     # Keep 1st and last character, replace the middle with asterisks
     first_char <- substr(username, 1, 1)
